@@ -229,15 +229,19 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     if len(sys.argv) < 2:
-        print("用法: server.py <analysis.json>")
+        print("用法: server.py <analysis.json> [--no-browser]")
         print("\n启动本地服务器，提供带一键操作按钮的交互式报告。")
         print("示例: python3 server.py /tmp/clearskill_analysis.json")
+        print("\n选项:")
+        print("  --no-browser  不自动打开浏览器")
         sys.exit(1)
 
     if not os.path.exists(sys.argv[1]):
         print(f"❌ 错误: 找不到文件 {sys.argv[1]}")
         print("请先运行 scan.py 并生成分析结果。")
         sys.exit(1)
+
+    auto_open = "--no-browser" not in sys.argv
 
     global DATA, TPL, RM_ALLOW, TRASH_ALLOW, OPEN_ALLOW
     try:
@@ -260,7 +264,8 @@ def main():
     print(f"  - 服务关闭后，页面上的按钮会失效")
     print(f"  - 按 Ctrl+C 停止服务")
     print("=" * 60)
-    webbrowser.open(url)
+    if auto_open:
+        webbrowser.open(url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

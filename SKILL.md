@@ -110,10 +110,15 @@ python3 scripts/build_report.py /tmp/clearskill_analysis.json ~/Desktop/clearski
 
 # Interactive local server with guarded actions
 python3 scripts/server.py /tmp/clearskill_analysis.json
+
+# Server mode without auto-opening browser (if Claude opens it separately)
+python3 scripts/server.py /tmp/clearskill_analysis.json --no-browser
 ```
 
 Use the server mode when the user wants buttons for cleanup. It binds to
 `127.0.0.1`, generates a per-session token, and only accepts allowlisted paths.
+Add `--no-browser` flag to prevent duplicate browser windows if Claude Code
+already opens the URL separately.
 
 ### Step 4: Summarize
 

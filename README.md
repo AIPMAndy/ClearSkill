@@ -77,6 +77,12 @@ python3 scripts/build_report.py /tmp/clearskill_analysis.json ~/Desktop/clearski
 python3 scripts/server.py /tmp/clearskill_analysis.json
 ```
 
+如果不想自动打开浏览器（例如 Claude 会另外打开），可以加 `--no-browser` 参数：
+
+```bash
+python3 scripts/server.py /tmp/clearskill_analysis.json --no-browser
+```
+
 ### 报告长什么样
 
 报告首页按这个顺序组织：
