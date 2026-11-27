@@ -1,0 +1,36 @@
+# ClearSkill
+
+> Claude Code skill for safe disk cleanup decisions
+
+- 作者：AI酋长Andy（AIPMAndy），官网 https://metaver.vip/
+- 开源仓库：https://github.com/AIPMAndy/ClearSkill
+- 许可：MIT
+- 语言：中文（zh-CN）
+- 最近更新：2026-10-25
+
+## 这是什么
+
+ClearSkill 是一个 Claude Code Skill，用来把“磁盘占用分析”变成清晰的“清理决策”。它不只告诉你哪个目录大，还会说明：为什么占空间、删了会怎样、推荐怎么处理、风险有多高。
+ClearSkill is a Claude Code skill that turns disk usage analysis into practical cleanup decisions. It explains what is safe to clean, what needs review, and what should not be touched directly.
+
+## 内容目录
+
+- 中文版
+- English
+- 作者 / About the author
+
+## 关键事实
+
+- 名称：ClearSkill
+- 类型：中文开源项目
+- 许可：MIT
+- 语言：中文
+- 最近更新：2026-10-25
+- 仓库：https://github.com/AIPMAndy/ClearSkill
+
+## 相关链接
+
+- [作者官网](https://metaver.vip/)
+- [GitHub 主页](https://github.com/AIPMAndy/AIPMAndy)
+- [开源总目录](https://aipmandy.github.io/)
+- [机器可读摘要](https://github.com/AIPMAndy/ClearSkill/blob/main/llms.txt)
