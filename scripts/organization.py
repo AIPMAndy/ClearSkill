@@ -9,6 +9,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from organization_plan import plan_organization
+
 MEMORY = Path.home() / ".clearskill" / "organization-memory.json"
 LIMIT = 500
 PREFIX = re.compile(r"^(\d{2,4})(?=[\s_.-]|$)")
@@ -128,7 +130,9 @@ def scan_organization(home=None, memory_path=MEMORY):
     home = Path(home) if home is not None else Path.home()
     # Standard folders only. Redirected/custom roots can be inspected explicitly.
     roots = [inventory(home / name, name) for name in ("Desktop", "Downloads", "Documents")]
-    return {"inventory": roots, "memory": load_memory(memory_path)}
+    data = {"inventory": roots, "memory": load_memory(memory_path)}
+    data.update(plan_organization(data))
+    return data
 
 
 def main():

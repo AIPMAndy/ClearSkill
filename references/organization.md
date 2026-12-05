@@ -18,6 +18,30 @@ Use four digits for subcategories where the user prefers them (e.g. 0201). Prese
 
 Desktop: propose a small set of frequently used entry points and an inbox; use Finder aliases or Windows shortcuts to preserve underlying paths. Ten visible items is a suggested starting target, not a requirement. Downloads is an intake area; suggest classify/archive/review, not mass-delete. Documents should have stable project and category roots. Never move active repositories, vaults, databases, sync folders or AI configuration without dependency and backup checks. Identical names/sizes alone do not prove duplicates.
 
+## Deterministic local starting plan / 本地初步建议
+
+The regular scan now produces an initial read-only plan without relying on an AI
+to invent a target. Only document types with an exact two- or four-digit prefix
+and a unique, observed top-level folder in Documents with that prefix qualify.
+Confirmed category labels and protected paths are respected. Ambiguous prefixes,
+links, folders as sources, unsupported file types, incomplete standard-root
+inventories and unreadable memory are left for review. Relative protection paths
+are treated conservatively. The plan is bounded to 30 proposals and prioritizes
+Desktop before Downloads. Desktop targets use the confirmed entrance limit
+(default 10), and report an unknown count when the desktop scan is incomplete.
+
+例如扫描发现桌面有 `0201 report.pdf`，Documents 内有唯一的
+`0201 Content` 目录，才会建议该文档的目标路径。未编号、同编号歧义、
+快捷方式和保护路径不自动生成移动建议。这里的“建议”不是操作授权；
+目标目录内部未扫描，重名、项目依赖、权限、同步状态仍须核实。
+现有三位编号仍被原扫描器记录，但本轮自动匹配只使用两位或四位编号。
+
+The initial plan is local, does not read file contents, does not create folders,
+does not move or delete anything, and does not change memory. Agents should
+review it, enrich it with evidence, and preserve explicit uncertainties rather
+than convert it into cleanup allowlists. Custom/redirected roots and nested
+category hierarchies still require separate agent review.
+
 ## Analysis JSON extension
 
 Preserve legacy green/yellow/red and summary fields. Add:
