@@ -31,6 +31,8 @@ import shutil
 import sys
 import time
 
+from organization import scan_organization
+
 HOME = os.path.expanduser("~")
 SKIP_PROTECTED = "--skip-protected" in sys.argv
 
@@ -323,7 +325,8 @@ def main():
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "system": system,
         "groups": groups,
-        "scan_seconds": elapsed,
+        "organization": scan_organization(system.get("home") or HOME),
+        "scan_seconds": round(time.time() - started, 1),
     }
     print(json.dumps(data, ensure_ascii=False, indent=2))
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClearSkill 清理决策报告</title>
+<title>ClearSkill 清理与整理报告</title>
 <style>
   :root{
     --bg:#f5f5f7;
@@ -266,10 +266,10 @@
   <header>
     <div>
       <h1>ClearSkill</h1>
-      <p class="tagline">把磁盘占用变成清晰的清理决策。</p>
+      <p class="tagline">安全清理 · 文件分类 · 桌面整理 · 本地记忆</p>
       <div class="meta" id="meta"></div>
     </div>
-    <div class="status-pill">只读扫描 · 删除需确认</div>
+    <div class="status-pill">只读扫描 · 删除与整理需确认</div>
   </header>
   <main id="app"></main>
   <div class="footer">ClearSkill · Safe Clean / Review First / Do Not Touch</div>
@@ -486,10 +486,25 @@ function renderDecisions(){
   const yellow = (DATA.yellow || []).map(normalizeYellow);
   const red = (DATA.red || []).map(normalizeRed);
   return `<div class="decision-grid">
-    ${renderDecisionSection('green','可清理','可直接清理的缓存和临时文件，删除后工具会自动重建。','green','✅')}
+    ${renderDecisionSection('green','可清理','可直接清理的缓存和临时文件，删除后工具会自动重建。',green,'✅')}
     ${renderDecisionSection('yellow','需确认','包含用户数据，需要你审查后再决定是否删除。',yellow,'⚠️')}
     ${renderDecisionSection('red','别乱动','系统文件或应用本体，通过应用内设置或正规卸载处理。',red,'🔒')}
   </div>`;
+}
+
+function renderOrganization(){
+  const o = DATA.organization;
+  if(!o) return '<section class="panel"><h2>文件与桌面整理</h2><p class="lead">本报告没有整理数据。请重新扫描并让 Agent 生成整理建议。</p></section>';
+  const list = x => Array.isArray(x) ? x : [];
+  const bullets = x => list(x).length ? '<ul class="priority">'+list(x).map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>' : '<p class="lead">暂无具体建议，需核实扫描数据。</p>';
+  const roots = list(o.inventory), proposals = list(o.recommendations), d = o.desktop || {}, m = o.memory || {}, rules = m.rules || {};
+  const statuses = {ok:'已扫描',partial:'部分可读',not_found:'未找到（可能已重定向）',unreadable:'不可读',linked_root_skipped:'链接目录已跳过'};
+  const memoryStatus = {loaded:'已读取本地确认规则',not_created:'尚未创建本地记忆',invalid_or_unreadable:'记忆不可读或格式无效'};
+  const field = (label, value) => '<div class="field"><div class="label">'+label+'</div><div class="text">'+esc(value || '待确认')+'</div></div>';
+  const inv = roots.map(r => '<details><summary>'+esc(r.label)+' · '+esc(statuses[r.status] || '未知')+' · 已观察 '+esc(r.observed_count)+' 项 / 编号 '+esc(r.numbered_count)+' 项'+(r.truncated?'（截断样本）':'')+'</summary><div class="path">'+esc(r.path)+'</div>'+bullets(list(r.entries).slice(0,60).map(e=>e.name+' · '+e.kind+(e.number_prefix?' · '+e.number_prefix:'')))+(list(r.entries).length>60?'<p class="lead">仅展示前 60 项，完整样本见扫描 JSON。</p>':'')+'</details>').join('');
+  const cards = proposals.map(p => '<article class="card"><div class="card-title"><h3>'+esc(p.category || '待分类')+'</h3><span>'+esc(p.priority || '待排期')+'</span></div>'+field('原始路径',p.source)+field('建议路径',p.target)+field('分类依据',p.reason)+field('风险与依赖',p.risk)+'</article>').join('');
+  const categories = list(rules.categories).map(c=>c.code+' '+c.label+(c.description?' — '+c.description:''));
+  return '<section class="panel"><h2>文件与桌面整理</h2><p class="lead">整理建议只读，不等于清理或释放空间。所有移动、重命名和归档均须另行确认。</p><h3>扫描依据</h3>'+(inv || '<p>没有可用的目录扫描数据。</p>')+'<h3>文件分类与移动建议</h3><div class="cards">'+(cards || '<p class="lead">尚无具体路径建议；请确认是否需要补充扫描或分析。</p>')+'</div><h3>桌面整理</h3>'+field('当前状态',d.current)+'<div class="label">目标布局</div>'+bullets(d.target)+'<div class="label">建议操作</div>'+bullets(d.actions)+'<h3>整理记忆</h3>'+field('本地状态',memoryStatus[m.status] || '未提供')+field('命名规则',rules.naming_rule)+field('桌面入口目标',rules.desktop_limit)+'<div class="label">已确认分类</div>'+bullets(categories)+'<div class="label">已确认保护路径</div>'+bullets(rules.protected_paths)+'<div class="label">已确认历史决策</div>'+bullets(rules.decisions)+'<div class="label">待确认的记忆更新</div>'+bullets(o.memory_updates)+'<p class="lead">只有明确批准的规则才会保存；本页不会自动写入记忆或移动文件。</p></section>';
 }
 
 function renderTop5(){
@@ -584,6 +599,7 @@ document.getElementById('app').innerHTML =
   renderHero() +
   renderPriority() +
   renderDecisions() +
+  renderOrganization() +
   renderTop5() +
   renderLongTerm();
 </script>

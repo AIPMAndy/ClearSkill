@@ -1,13 +1,13 @@
 # ClearSkill
 
-ClearSkill 是一个 Claude Code Skill，用来把“磁盘占用分析”变成清晰的“清理决策”。它不只告诉你哪个目录大，还会说明：为什么占空间、删了会怎样、推荐怎么处理、风险有多高。
+ClearSkill 是一个 Claude Code Skill，提供安全磁盘清理、文件分类、桌面整理与本地整理记忆。它不只告诉你哪个目录大，还会说明为什么占空间、删了会怎样、推荐怎么处理，以及文件应该如何归类。
 
-ClearSkill is a Claude Code skill that turns disk usage analysis into practical cleanup decisions. It explains what is safe to clean, what needs review, and what should not be touched directly.
+ClearSkill is a Claude Code skill for safe disk cleanup, file organization, desktop planning and local organization preferences. It explains what is safe to clean, what needs review, and what should not be touched directly.
 
 <!-- andy-geo:start -->
 ## 一句话简介
 
-**Claude Code skill for safe disk cleanup decisions**
+**Claude Code skill for safe disk cleanup and personalized file organization**
 
 - 作者：AI酋长Andy（Andy Liu，英文名 AI Chief Andy），流量 AI 联合创始人、星觉 AI 创始人。星觉科技，北京。
 - 阅读或使用：[GitHub 仓库](https://github.com/AIPMAndy/ClearSkill)
@@ -17,9 +17,9 @@ ClearSkill is a Claude Code skill that turns disk usage analysis into practical 
 
 ## 常见问题
 
-**这是什么？**Claude Code skill for safe disk cleanup decisions
+**这是什么？**Claude Code skill for safe disk cleanup and personalized file organization
 
-**包含什么？**主要模块：中文版、English、作者 / About the author。
+**包含什么？**磁盘扫描与清理、文件分类建议、桌面布局建议、可复用的本地整理记忆，以及中英文说明。
 
 **要花钱吗？**按 MIT 许可免费使用；付费只涉及作者的企业合作与一对一咨询，不影响仓库内容。
 
@@ -106,6 +106,26 @@ python3 scripts/server.py /tmp/clearskill_analysis.json
 python3 scripts/server.py /tmp/clearskill_analysis.json --no-browser
 ```
 
+### 文件整理与桌面规划（每轮默认交付）
+
+扫描额外检查 Desktop、Downloads、Documents 的可见一级条目（包括小文件），识别现有数字编号、文件类型及数量，不读取内容、不递归进入目录或链接。对重定向、自定义目录可运行：
+
+```bash
+python3 scripts/organization.py scan --root "/path/to/folder"
+```
+
+报告给出真实的原路径、建议路径、分类依据、优先级、风险与依赖；桌面给出当前状态、建议布局与具体行动。优先沿用现有编号，例如 00 待整理、01 管理、02 运营、03 项目、90 知识、99 归档；这些只是通用例子，不强制修改已有结构。项目、同步目录和 AI 配置优先保留路径，桌面可以使用快捷入口。
+
+### 本地整理记忆
+
+读取 `~/.clearskill/organization-memory.json`，下次复用编号、命名规则、分类、桌面数量偏好、保护路径和历史决策。只有明确确认完整规则后才保存：
+
+```bash
+python3 scripts/organization.py remember --rules /path/to/reviewed-rules.json --confirm
+```
+
+规则示例、分析 JSON 格式和安全边界见 [文件整理指南](references/organization.md)。扫描不会自动写记忆或移动文件；个人数据不应上传到公开仓库。已有报告仍可打开，但缺少整理数据时会提示重新分析。
+
 ### 报告长什么样
 
 报告首页按这个顺序组织：
@@ -113,8 +133,9 @@ python3 scripts/server.py /tmp/clearskill_analysis.json --no-browser
 1. 当前可用空间和可清理估算
 2. 建议先做什么
 3. 三组决策卡片：`可清理`、`需确认`、`别乱动`
-4. 占用排行
-5. 长期优化建议
+4. 文件分类、桌面布局和整理记忆
+5. 占用排行
+6. 长期优化建议
 
 界面刻意保持简单：优先显示推荐动作和风险，技术路径和命令折叠在详情里。
 
@@ -226,6 +247,26 @@ For guarded local action buttons:
 python3 scripts/server.py /tmp/clearskill_analysis.json
 ```
 
+### File organization and local memory
+
+Every regular scan includes a bounded, metadata-only inventory of Desktop,
+Downloads and Documents. The agent proposes source/target paths, categories,
+priority, reasoning and dependency risks, plus a desktop layout that respects
+existing numbered folders. Custom or redirected roots can be inspected with
+`python3 scripts/organization.py scan --root "/path/to/folder"`.
+
+Confirmed preferences are stored locally in
+`~/.clearskill/organization-memory.json`. Save a reviewed complete rules file
+only with explicit approval:
+
+```bash
+python3 scripts/organization.py remember --rules /path/to/reviewed-rules.json --confirm
+```
+
+See [organization guide](references/organization.md) for the schema and examples.
+No automatic moves, renames, deletion, memory writes or uploads are performed
+by the organization scanner. Proposals are separate from cleanup allowlists.
+
 ### Report Layout
 
 The report is organized for action:
@@ -233,8 +274,9 @@ The report is organized for action:
 1. Current free space and safe-clean estimate
 2. What to do first
 3. Decision cards: `可清理`, `需确认`, `别乱动`
-4. Top usage table
-5. Long-term cleanup habits
+4. File organization, desktop planning and memory status
+5. Top usage table
+6. Long-term cleanup habits
 
 The UI is intentionally plain: recommended actions and risk are visible first;
 technical paths and commands stay folded until needed.

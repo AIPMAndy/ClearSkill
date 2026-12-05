@@ -25,6 +25,7 @@ Schema (all sections optional except system):
       name, path, size, why_keep, indirect_release, recommended_action?,
       risk_level, auto_reclaim?, app_paths:[...]?
   }],
+  "organization": {inventory, recommendations, desktop, memory, memory_updates},
   "denied": ["/path/one", ...],
   "summary": {overview, tier_stats:{green,yellow,red}, priority:[...], long_term:[...]}
 }
@@ -64,9 +65,9 @@ def main():
     with open(TEMPLATE, "r", encoding="utf-8") as f:
         tpl = f.read()
 
-    blob = json.dumps(data, ensure_ascii=False)
+    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     # 静态报告不带删除能力（DELETE=null），删除按钮只在 server.py 服务时出现
-    html = tpl.replace("__REPORT_DATA__", blob).replace("__DELETE_CONFIG__", "null")
+    html = tpl.replace("__DELETE_CONFIG__", "null").replace("__REPORT_DATA__", blob)
 
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)

@@ -75,6 +75,13 @@ SAMPLE_REPORT = {
             "app_paths": ["/Applications/Xcode.app"],
         }
     ],
+    "organization": {
+        "inventory": [],
+        "recommendations": [{"source": "/example/Downloads/a.txt", "target": "/example/Documents/0201/a.txt", "category": "0201", "reason": "review", "risk": "中", "priority": "P1"}],
+        "desktop": {"current": "待整理", "target": ["00 Inbox"], "actions": ["保留项目路径"]},
+        "memory": {"status": "loaded", "rules": {"naming_rule": "编号_名称"}},
+        "memory_updates": ["确认规则 </script><script>alert(1)</script>"]
+    },
     "summary": {
         "overview": "优先清理可再生开发缓存，应用数据先审查。",
         "tier_stats": {"green": "约 2.4 GB", "yellow": "约 3.0 GB", "red": "约 5.1 GB"},
@@ -105,6 +112,14 @@ class ReportTemplateTests(unittest.TestCase):
         self.assertIn("<title>ClearSkill", html)
         self.assertIn("<h1>ClearSkill</h1>", html)
         self.assertNotIn("<h1>存储分析报告</h1>", html)
+
+    def test_report_includes_organization_and_escapes_script_data(self):
+        html = self.build_report()
+        for phrase in ("文件与桌面整理", "文件分类与移动建议", "整理记忆", "/example/Documents/0201/a.txt", "编号_名称"):
+            self.assertIn(phrase, html)
+        self.assertNotIn("</script><script>alert(1)</script>", html)
+        self.assertIn(r"\u003c/script\u003e", html)
+        self.assertIn(",green,'✅')", html)
 
     def test_report_surfaces_cleanup_decision_fields(self):
         html = self.build_report()
