@@ -31,4 +31,4 @@
 
 ## 删除机制
 
-`server.py` 在 macOS 用 osascript 调访达入废纸篓；首次弹自动化授权，点允许。
+`server.py` 在 macOS 用 osascript 调访达入废纸篓；首次可能弹自动化授权。只有通过独立精确缓存路径校验的绿灯项允许此操作；Finder 失败时停止，不尝试移动文件。

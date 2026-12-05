@@ -24,7 +24,7 @@ locally confirmed organization preferences. Organization is not deletion.
 - Do not persist organization preferences until the user approves the exact rules. Keep memory and scan/report data local; never commit personal paths or upload them automatically.
 - Never clear Trash automatically. Moving to Trash is reversible; emptying Trash
   is a separate user decision.
-- Never delete paths outside an allowlist generated from `green[].trash_paths`.
+- Never perform permanent deletion via the report server. Only green candidates independently accepted by the cache policy can be sent to native Trash; yellow and red are review-only.
 - Keep paths and commands exactly as-is. Do not translate filesystem paths.
 - Mark all reclaimable space as estimated.
 - Use emoji and friendly language in summaries to make results scannable.
@@ -70,7 +70,7 @@ Use these three decision classes:
 
 | Class | Report label | Meaning | Allowed action |
 |---|---|---|---|
-| Safe Clean | 可清理 | Rebuildable cache, temporary file, installer cache, generated build output | `trash_paths`; optionally direct delete in server mode |
+| Safe Clean | 可清理 | Rebuildable cache, temporary file, installer cache, generated build output | `trash_paths` candidates; server independently validates exact cache roots before Trash |
 | Review First | 需确认 | User data, app-managed data, downloads, chat/media, projects, browser profiles | open folder or app instructions; Trash only for verified safe subpaths |
 | Do Not Touch | 别乱动 | System files, app bundles, live databases, core app state, risky unknowns | explain safe indirect action only |
 
@@ -145,7 +145,7 @@ python3 scripts/server.py /tmp/clearskill_analysis.json --no-browser
 ```
 
 Use the server mode when the user wants buttons for cleanup. It binds to
-`127.0.0.1`, generates a per-session token, and only accepts allowlisted paths.
+`127.0.0.1`, generates a per-session token, and only accepts independently checked exact cache roots from green entries. See `references/cleanup-safety.md`; permanent deletion is disabled.
 Add `--no-browser` flag to prevent duplicate browser windows if Claude Code
 already opens the URL separately.
 
@@ -196,8 +196,7 @@ Use when the bytes may contain user intent or app state:
 - app containers, UUID containers, unknown hidden folders
 - project folders with `node_modules`, build outputs mixed with source
 
-Prefer app-native cleanup instructions for app-managed data. Only provide
-`trash_paths` for a verified safe subfolder.
+Prefer app-native cleanup instructions for app-managed data. Do not provide yellow `trash_paths`; use app-native cleanup or manual review.
 
 ### Do Not Touch / 别乱动
 
