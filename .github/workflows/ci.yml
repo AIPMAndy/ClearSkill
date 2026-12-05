@@ -1,0 +1,30 @@
+name: ClearSkill tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile Python sources
+        run: python -m compileall -q scripts tests
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Run report JavaScript smoke tests
+        run: node tests/report_runtime.cjs

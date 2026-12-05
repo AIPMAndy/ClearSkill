@@ -186,7 +186,7 @@
   .field{border-top:1px solid rgba(0,0,0,0.06);padding-top:12px}
   .field:first-child{border-top:none;padding-top:0}
   .label{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px;letter-spacing:0.01em}
-  .text{font-size:14px;color:var(--ink);line-height:1.6}
+  .text{font-size:14px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere}
   .action{
     background:rgba(239,246,255,0.8);
     border:1px solid rgba(37,99,235,0.1);
@@ -286,13 +286,12 @@ const fromB64 = s => JSON.parse(decodeURIComponent(escape(atob(s))));
 const cleanSize = s => String(s == null ? '' : s).replace(/[（(]\s*估算[^）)]*[）)]/g, '').trim();
 
 function parseGB(str){
-  const m = String(str || '').match(/([\d.]+)\s*(TB|GB|MB)?/i);
-  if(!m) return 0;
-  let v = parseFloat(m[1]);
-  const unit = (m[2] || 'GB').toUpperCase();
-  if(unit === 'TB') v *= 1024;
-  if(unit === 'MB') v /= 1024;
-  return v;
+  const m = String(str == null ? '' : str).trim().match(/^(\d+(?:\.\d+)?)\s*(TB|GB|MB|KB|B)$/i);
+  if(!m) return null;
+  const n = Number(m[1]);
+  const factor = {TB:1024, GB:1, MB:1/1024, KB:1/(1024**2), B:1/(1024**3)};
+  const gb = n * factor[m[2].toUpperCase()];
+  return Number.isFinite(gb) ? gb : null;
 }
 
 function riskClass(level){
@@ -320,13 +319,10 @@ function renderHero(){
   const s = DATA.system || {};
   const sm = DATA.summary || {};
   const ts = sm.tier_stats || {};
-  const total = parseGB(s.disk_total) || 1;
+  const total = parseGB(s.disk_total);
   const used = parseGB(s.disk_used);
-  const green = parseGB(ts.green);
-  const yellow = parseGB(ts.yellow);
-  const red = parseGB(ts.red);
-  const other = Math.max(0, used - green - yellow - red);
-  const pct = v => `${Math.max(0, Math.min(100, v / total * 100)).toFixed(2)}%`;
+  const known = total !== null && total > 0 && used !== null && used <= total;
+  const usedPct = known ? (100 * used / total).toFixed(2) : null;
 
   document.getElementById('meta').textContent = `生成于 ${DATA.generated_at || '-'} · 扫描耗时 ${DATA.scan_seconds || '?'}s`;
 
@@ -337,18 +333,9 @@ function renderHero(){
       <div class="metric yellow"><div class="k">需确认</div><div class="v">${esc(cleanSize(ts.yellow || '-'))}</div></div>
       <div class="metric red"><div class="k">别乱动</div><div class="v">${esc(cleanSize(ts.red || '-'))}</div></div>
     </div>
-    <div class="bar" title="已用空间分布">
-      ${green ? `<i class="seg-green" style="width:${pct(green)}"></i>` : ''}
-      ${yellow ? `<i class="seg-yellow" style="width:${pct(yellow)}"></i>` : ''}
-      ${red ? `<i class="seg-red" style="width:${pct(red)}"></i>` : ''}
-      ${other ? `<i class="seg-other" style="width:${pct(other)}"></i>` : ''}
-    </div>
-    <div class="legend">
-      <span><i class="dot green"></i>可清理 ${esc(cleanSize(ts.green || '-'))}</span>
-      <span><i class="dot yellow"></i>需确认 ${esc(cleanSize(ts.yellow || '-'))}</span>
-      <span><i class="dot red"></i>别乱动 ${esc(cleanSize(ts.red || '-'))}</span>
-      <span><i class="dot"></i>系统及其他 约 ${other.toFixed(1)} GB</span>
-    </div>
+    ${known ? `<div class="bar" role="progressbar" aria-label="磁盘已用比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${usedPct}"><i class="seg-other" style="width:${usedPct}%"></i></div>
+    <p class="meta">磁盘已用 ${esc(s.disk_used)} / ${esc(s.disk_total)}（${usedPct}%）</p>` : '<p class="lead">磁盘已用比例未知（容量数据缺失或不一致）。</p>'}
+    <p class="meta">清理分类是独立估算，可能包含重叠目录或其他磁盘，不能相加作为磁盘使用比例。</p>
   </section>`;
 }
 
