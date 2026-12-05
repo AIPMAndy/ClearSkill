@@ -44,7 +44,7 @@ ClearSkill 会把扫描结果分成三类：
 
 | 分类 | 含义 | 典型动作 |
 |---|---|---|
-| `Safe Clean` / `可清理` | 可再生缓存、临时文件、安装包缓存、构建产物 | 可移到废纸篓；服务模式下可直接删除 |
+| `Safe Clean` / `可清理` | 可再生缓存、临时文件、安装包缓存、构建产物 | 通过独立缓存校验后可移到废纸篓 |
 | `Review First` / `需确认` | 桌面、下载、聊天记录、浏览器 Profile、App 数据 | 先打开目录或到 App 内清理 |
 | `Do Not Touch` / `别乱动` | App 本体、系统数据、数据库、风险未知的大目录 | 只给正规卸载或应用内处理建议 |
 
@@ -145,11 +145,13 @@ ClearSkill 的扫描阶段是只读的。它只会读取大小和元数据，不
 
 清理动作有额外护栏：
 
-- 只允许处理 `green[].trash_paths` 白名单内路径。
-- `Review First` 默认只能打开目录，除非有明确安全子路径。
+- 仅接受绿灯候选中通过独立缓存路径、保护规则、链接和身份检查的路径。禁用永久删除。
+- `Review First` 只能打开目录或使用应用原生清理。
 - `Do Not Touch` 不提供删除按钮，只提供应用内清理或正规卸载建议。
 - 本地服务只绑定 `127.0.0.1`，并使用一次性 token。
 - ClearSkill 永远不会自动清空废纸篓。
+
+更严格的操作边界及已知限制见 [清理安全策略](references/cleanup-safety.md)。
 
 ### 测试
 
@@ -163,7 +165,7 @@ python3 -m unittest discover -s tests -v
 A: 通常 10-30 秒。大容量磁盘或大量文件时可能需要 1-2 分钟。扫描时会在终端显示进度。
 
 **Q: 扫描会修改文件吗？**  
-A: 不会。扫描阶段是只读的，只收集大小和元数据。只有在报告中主动点击"移到废纸篓"或"直接删除"按钮才会修改文件。
+A: 不会。扫描阶段是只读的，只收集大小和元数据。只有在报告中主动确认通过检查的“移到废纸篓”操作才会修改文件。
 
 **Q: 为什么有些目录显示"权限不足"？**  
 A: macOS 的系统保护机制会限制访问某些目录（如其他用户的文件、系统敏感路径）。这些目录会在报告末尾的"权限不足"列表中说明。
@@ -198,7 +200,7 @@ ClearSkill classifies cleanup candidates into three decision groups:
 
 | Class | Meaning | Typical action |
 |---|---|---|
-| `Safe Clean` | Rebuildable caches, temporary files, installer caches, build outputs | Move to Trash; direct delete is available in guarded server mode |
+| `Safe Clean` | Rebuildable caches, temporary files, installer caches, build outputs | Move to Trash only for independently validated cache roots |
 | `Review First` | User data, downloads, chat/media, browser profiles, app-managed data | Review in Finder/Explorer or clean inside the app |
 | `Do Not Touch` | App bundles, system data, live databases, risky unknown paths | Use app-native cleanup or official uninstall flows |
 
@@ -287,8 +289,8 @@ The scan phase is read-only. It reads sizes and metadata only.
 
 Cleanup actions are guarded:
 
-- Only paths listed in `green[].trash_paths` can be deleted directly.
-- `Review First` items only open folders unless a verified safe subpath exists.
+- Only green candidates independently validated against the exact cache policy can be sent to native Trash. Permanent deletion is disabled.
+- `Review First` items only open folders or provide native cleanup advice.
 - `Do Not Touch` items never receive delete buttons.
 - The local server binds to `127.0.0.1` and uses a one-time token.
 - ClearSkill never empties the Trash automatically.

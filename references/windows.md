@@ -30,4 +30,4 @@ Windows 通常多个盘（C:、D:…）。磁盘总览会列出所有盘，但**
 
 ## 删除机制
 
-`server.py` 在 Windows 用 ctypes 调 `SHFileOperationW`(FOF_ALLOWUNDO) 送进回收站；纯标准库。🟢 项的 `trash_paths` 应在用户配置文件（`%USERPROFILE%`）目录内，便于白名单与 HOME 越界校验通过。
+`server.py` 在 Windows 用 ctypes 调 `SHFileOperationW`(FOF_ALLOWUNDO) 送进回收站；纯标准库。仅接受独立精确缓存路径校验通过的绿灯项；保留系统确认，取消时报告失败。系统可能提示无法回收；必须取消该操作。尚需 Windows 实机验收，不能保证所有卷都可回收。

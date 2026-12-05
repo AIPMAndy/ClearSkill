@@ -360,7 +360,7 @@ function renderPriority(){
 
   let quickTip = '';
   if(green > 0){
-    quickTip = `<div class="quick-tip"><strong>💡 快速行动：</strong>先查看下方"可清理"区域的 ${green} 项，这些是安全的缓存文件，可以直接处理。</div>`;
+    quickTip = `<div class="quick-tip"><strong>💡 快速行动：</strong>先查看下方"可清理"区域的 ${green} 项，其中只有通过服务端独立安全检查的缓存才可使用废纸篓按钮，其余请按建议人工处理。</div>`;
   } else if(yellow > 0){
     quickTip = `<div class="quick-tip"><strong>💡 需要你确认：</strong>下方"需确认"区域的 ${yellow} 项包含用户数据，请逐项审查后再决定。</div>`;
   }
@@ -433,10 +433,6 @@ function actionButtons(item){
   }
   if(item.tier === 'green' && item.trash_paths && item.trash_paths.length){
     buttons.push(`<button class="action-btn trash" data-mode="trash" data-paths="${b64(item.trash_paths)}">移到废纸篓</button>`);
-    buttons.push(`<button class="action-btn danger" data-mode="rm" data-paths="${b64(item.trash_paths)}">直接删除</button>`);
-  }
-  if(item.tier === 'yellow' && item.trash_paths && item.trash_paths.length){
-    buttons.push(`<button class="action-btn trash" data-mode="trash" data-paths="${b64(item.trash_paths)}">移到废纸篓（安全子路径）</button>`);
   }
   if(!buttons.length) return '';
   return `<div class="buttons">${buttons.join('')}<span class="status"></span></div>`;
@@ -548,7 +544,6 @@ function postAction(wrap, paths, mode){
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({token:DELETE.token, paths, mode})
   }).then(r => {
-    if(!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   })
     .catch(e => ({ok:false, error:'连接失败：' + e.message}))
@@ -575,7 +570,7 @@ document.addEventListener('click', e => {
   const paths = fromB64(btn.dataset.paths);
   const verb = mode === 'rm' ? '直接删除（不可恢复）' : mode === 'trash' ? '移到废纸篓' : `在${FM}打开`;
   const pathList = paths.map(p => '  • ' + p).join('\n');
-  if(mode !== 'open' && !confirm(`确认${verb}以下路径？\n\n${pathList}\n\n${mode === 'rm' ? '⚠️ 此操作不可恢复！' : '✓ 可从废纸篓恢复'}`)) return;
+  if(mode !== 'open' && !confirm(`确认${verb}以下路径？\n\n${pathList}\n\n${mode === 'rm' ? '⚠️ 此操作不可恢复！' : '请确认系统支持恢复；Windows 可能提示无法回收。'}`)) return;
   postAction(wrap, paths, mode).then(res => {
     const status = wrap.querySelector('.status');
     if(res.ok){
@@ -589,7 +584,7 @@ document.addEventListener('click', e => {
         if(otherBtn && (mode === 'rm' || mode === 'trash')) otherBtn.style.display = 'none';
       }
     } else {
-      status.textContent = '❌ ' + (res.error || '操作失败');
+      status.textContent = '❌ ' + (res.error || '操作失败') + (res.done && res.done.length ? `；已完成 ${res.done.length} 项，请重新扫描` : '');
       status.className = 'status err';
     }
   });
