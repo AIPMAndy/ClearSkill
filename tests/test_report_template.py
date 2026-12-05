@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,7 +99,7 @@ class ReportTemplateTests(unittest.TestCase):
             out = Path(tmp) / "report.html"
             src.write_text(json.dumps(SAMPLE_REPORT, ensure_ascii=False), encoding="utf-8")
             subprocess.run(
-                ["python3", str(ROOT / "scripts" / "build_report.py"), str(src), str(out)],
+                [sys.executable, str(ROOT / "scripts" / "build_report.py"), str(src), str(out)],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,
